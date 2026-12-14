@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر الكيمياء: تحدي الذرة والتفاعلات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --neon-cyan: #06b6d4;
+      --neon-emerald: #10b981;
+      --neon-purple: #8b5cf6;
+      --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e;
+    }
+
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.06) 0%, transparent 60%);
+    }
+
+    /* خلفية مدارات ذرية متحركة */
+    .atom-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orbit {
+      position: absolute;
+      border: 1px dashed rgba(6, 182, 212, 0.15);
+      border-radius: 50%;
+      animation: spinSlow 28s linear infinite;
+    }
+
+    .orbit::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #06b6d4;
+      box-shadow: 0 0 12px #06b6d4, 0 0 24px #06b6d4;
+    }
+
+    .orbit-2 {
+      border-color: rgba(139, 92, 246, 0.15);
+      animation: spinReverse 22s linear infinite;
+    }
+    .orbit-2::after {
+      background: #8b5cf6;
+      box-shadow: 0 0 12px #8b5cf6;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    /* تأثيرات البطاقات والأزرار */
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn-neon {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-neon:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+    }
+    .btn-neon:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .option-btn {
+      transition: all 0.18s ease;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.72);
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #06b6d4;
+      background: rgba(6, 182, 212, 0.14);
+      transform: translateX(-3px);
+    }
+
+    .option-correct {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.22) !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+      color: #ecfdf5 !important;
+    }
+
+    .option-wrong {
+      border-color: #f43f5e !important;
+      background: rgba(244, 63, 94, 0.22) !important;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ltr-formula {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-weight: 700;
+    }
+
+    /* شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative selection:bg-cyan-500 selection:text-white">
+
+  <!-- خلفية الذرات والمدارات -->
+  <div class="atom-bg" aria-hidden="true">
+    <div class="orbit w-72 h-72 -top-16 -right-16"></div>
+    <div class="orbit orbit-2 w-96 h-96 -bottom-24 -left-20"></div>
+    <div class="orbit w-48 h-48 top-1/3 left-10 opacity-50"></div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-l from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent leading-tight">
+          مختبر الكيمياء التفاعلي
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-400">الصف الأول الثانوي • الذرة والتفاعلات</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- شارة المستوى والخبرة -->
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs">
+        <span class="text-amber-400 font-bold" id="rankBadge">🧪 مبتدئ المختبر</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-cyan-400 font-extrabold"><span id="totalXpDisplay">0</span> XP</span>
+      </div>
+
+      <!-- زر الصوت -->
+      <button id="soundToggleBtn" onclick="toggleSound()" title="تشغيل/كتم الصوت"
+        class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-400 transition">
+        <span id="soundIcon">🔊</span>
+      </button>
+
+      <!-- زر الرئيسية -->
+      <button id="homeBtn" onclick="goHome()" class="hidden px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition">
+        القائمة 🏠
+      </button>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-3 flex flex-col justify-center">
+
+    <!-- ==================== الشاشة الرئيسية ==================== -->
+    <section id="homeScreen" class="animate-pop space-y-5">
+      <!-- بطاقة الترحيب والانطلاق السريع -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold mb-3">
+          <span>⚡</span>
+          <span>131 سؤالاً وتدريباً شاملاً من ورقة العمل</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black text-white mb-2 leading-snug">
+          تحدي <span class="text-cyan-400">التركيب الذري</span> و<span class="text-purple-400">التفاعلات الكيميائية</span>
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-6">
+          اختبر سرعتك ودقتك في الكيمياء! اجمع نقاط الخبرة XP، حافظ على سلسلة الإجابات الصحيحة، وارتقِ برتبتك العلمية.
+        </p>
+
+        <!-- إعدادات سريعة قبل البدء -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+          <label class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-800/90 border border-slate-700 cursor-pointer text-xs sm:text-sm select-none">
+            <input type="checkbox" id="infiniteHeartsToggle" class="accent-cyan-500 w-4 h-4 rounded">
+            <span>❤️ تدريب بلا حدود (بدون خسارة قلوب)</span>
+          </label>
+          <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm">
+            <span>عدد الأسئلة بالجولة:</span>
+            <select id="roundLengthSelect" class="bg-slate-900 text-cyan-300 font-bold rounded-lg px-2 py-0.5 border border-slate-700 focus:outline-none">
+              <option value="15">15 سؤالاً</option>
+              <option value="25" selected>25 سؤالاً</option>
+              <option value="50">50 سؤالاً</option>
+              <option value="all">الكل (شامل)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- أزرار اللعب الرئيسية -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
+          <button onclick="startQuiz('all')"
+            class="btn-neon sm:col-span-2 py-4 px-6 rounded-2xl bg-gradient-to-l from-cyan-500 via-blue-600 to-purple-600 text-white font-black text-lg shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-3">
+            <span class="text-2xl">🚀</span>
+            <span>ابدأ التحدي الشامل الآن</span>
+          </button>
+
+          <button onclick="startMatchingGame()"
+            class="btn-neon py-4 px-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-extrabold text-base shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
+            <span class="text-xl">🔗</span>
+            <span>تحدي المزاوجة السريع</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- اختيار القسم المحدد -->
+      <div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-200 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span>أو اختر قسماً محدداً للتدريب:</span>
+          </h3>
+          <button onclick="openEssayDeck()"
+            class="text-xs sm:text-sm font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5">
+            <span>📖</span>
+            <span>بطاقات الأسئلة المقالية (111-131)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="startQuiz('atom')" class="glass-panel btn-neon p-4 rounded-2xl text-right hover:border-cyan-400/60 group">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">⚛️</div>
+            <h4 class="font-extrabold text-white text-sm sm:text-base mb-1">1. التركيب الذري والتجارب</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">الذرة، الأشعة المهبطية، رذرفورد، النظائر، الكتلة الذرية.</p>
+          </button>
+
+          <button onclick="startQuiz('radio')" class="glass-panel btn-neon p-4 rounded-2xl text-right hover:border-purple-400/60 group">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">☢️</div>
+            <h4 class="font-extrabold text-white text-sm sm:text-base mb-1">2. النشاط الإشعاعي والمطياف</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">ألفا، بيتا، جاما، المعادلات النووية، ومطياف الكتلة.</p>
+          </button>
+
+          <button onclick="startQuiz('config')" class="glass-panel btn-neon p-4 rounded-2xl text-right hover:border-emerald-400/60 group">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">🔋</div>
+            <h4 class="font-extrabold text-white text-sm sm:text-base mb-1">3. التوزيع الإلكتروني</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">مستويات الطاقة، سعة المستويات، توزيع الذرات والأيونات، وشذوذ Cr و Cu.</p>
+          </button>
+
+          <button onclick="startQuiz('formulas')" class="glass-panel btn-neon p-4 rounded-2xl text-right hover:border-amber-400/60 group">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">🧪</div>
+            <h4 class="font-extrabold text-white text-sm sm:text-base mb-1">4. الصيغ والمعادلات الكيميائية</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">تسمية المركبات، كتابة الصيغ، رموز الحالة، ووزن المعادلات.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== شاشة اللعب (الأسئلة) ==================== -->
+    <section id="quizScreen" class="hidden animate-pop space-y-4">
+      <!-- شريط الحالة العلوي للعبة -->
+      <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- القلوب / الطاقة -->
+        <div class="flex items-center gap-1.5" id="heartsContainer" title="المحاولات المتبقية">
+          <span class="text-xl">❤️</span><span class="text-xl">❤️</span><span class="text-xl">❤️</span>
+        </div>
+
+        <!-- عداد التقدم -->
+        <div class="flex-1 min-w-[140px] max-w-xs">
+          <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+            <span id="questionCounterText">سؤال 1 / 25</span>
+            <span id="topicTagText" class="text-cyan-400">التركيب الذري</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-l from-cyan-400 to-purple-500 transition-all duration-300 rounded-full" style="width: 4%"></div>
+          </div>
+        </div>
+
+        <!-- النقاط والسلسلة -->
+        <div class="flex items-center gap-3">
+          <div id="streakBadge" class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold flex items-center gap-1">
+            <span>🔥</span>
+            <span id="streakCount">0</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-black">
+            <span id="scoreDisplay">0</span> نقطة
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة السؤال -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-8 relative">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="qTypeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-500/20 text-purple-300 border border-purple-400/30">
+            اختر الإجابة الصحيحة
+          </span>
+          <span id="qNumberBadge" class="text-xs font-bold text-slate-400">سؤال #1</span>
+        </div>
+
+        <!-- نص السؤال -->
+        <h2 id="questionText" class="text-lg sm:text-2xl font-extrabold text-white leading-relaxed mb-6">
+          جاري تحميل السؤال...
+        </h2>
+
+        <!-- خيارات الإجابة -->
+        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- يتم حقن الأزرار هنا -->
+        </div>
+
+        <!-- صندوق التغذية الراجعة والتفسير -->
+        <div id="feedbackBox" class="hidden mt-5 p-4 rounded-2xl border transition-all">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p id="feedbackTitle" class="font-black text-base mb-1"></p>
+              <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+            <button id="nextQuestionBtn" onclick="nextQuestion()"
+              class="btn-neon shrink-0 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm shadow-lg">
+              التالي ⬅️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== شاشة تحدي المزاوجة السريع ==================== -->
+    <section id="matchingScreen" class="hidden animate-pop space-y-4">
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-emerald-400 flex items-center gap-2">
+            <span>🔗</span>
+            <span id="matchSetTitle">تحدي المزاوجة: المفاهيم الذرية</span>
+          </h2>
+          <p class="text-xs text-slate-400">اختر المصطلح من اليمين ثم ما يناسبه من اليسار بأسرع وقت!</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-amber-300">
+            ⏱️ <span id="matchTimer">00:00</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs sm:text-sm font-black text-emerald-300">
+            المجموعة <span id="matchSetIndex">1</span> / 5
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-4 sm:p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <!-- العمود الأيمن: المصطلحات -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold text-cyan-400 mb-2 px-1">المصطلح / الرمز</h3>
+            <div id="matchLeftCol" class="space-y-2.5"></div>
+          </div>
+          <!-- العمود الأيسر: التعريفات -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold text-purple-400 mb-2 px-1">الوصف / المعنى المناسب</h3>
+            <div id="matchRightCol" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== شاشة بطاقات الأسئلة المقالية (111 - 131) ==================== -->
+    <section id="essayScreen" class="hidden animate-pop space-y-4">
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-xl font-black text-amber-300">📖 مراجعة الأسئلة المقالية والمسائل (111 - 131)</h2>
+          <p class="text-xs text-slate-400">اختبر نفسك ذهنياً ثم انقر على "إظهار الإجابة النموذجية" للتحقق</p>
+        </div>
+        <button onclick="goHome()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-white border border-slate-700">
+          العودة للقائمة
+        </button>
+      </div>
+
+      <div id="essayListContainer" class="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+        <!-- يتم حقن البطاقات المقالية هنا -->
+      </div>
+    </section>
+
+    <!-- ==================== شاشة النتائج النهائية ==================== -->
+    <section id="resultScreen" class="hidden animate-pop">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 text-center max-w-2xl mx-auto space-y-6">
+        <div id="resultEmoji" class="text-6xl animate-bounce">🏆</div>
+        <div>
+          <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-white mb-1">أداء مذهل يا بطل الكيمياء!</h2>
+          <p id="resultSubtitle" class="text-sm text-slate-400">لقد أتممت الجولة بنجاح</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <p class="text-xs text-slate-400 mb-1">النقاط</p>
+            <p id="finalScore" class="text-xl sm:text-2xl font-black text-cyan-400">0</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <p class="text-xs text-slate-400 mb-1">الدقة</p>
+            <p id="finalAccuracy" class="text-xl sm:text-2xl font-black text-emerald-400">100%</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <p class="text-xs text-slate-400 mb-1">أعلى سلسلة</p>
+            <p id="finalStreak" class="text-xl sm:text-2xl font-black text-amber-400">0 🔥</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="retryWrongBtn" onclick="retryWrongQuestions()"
+            class="hidden btn-neon px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base shadow-lg">
+            🔄 تدرب على أخطائك (<span id="wrongCountSpan">0</span>)
+          </button>
+          <button onclick="replaySameMode()"
+            class="btn-neon px-6 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-500 to-blue-600 text-white font-extrabold text-sm sm:text-base shadow-lg">
+            ⚡ جولة جديدة
+          </button>
+          <button onclick="goHome()"
+            class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm sm:text-base border border-slate-700">
+            🏠 القائمة الرئيسية
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. نظام المؤثرات الصوتية عبر Web Audio API (بدون روابط خارجية)
+    // =========================================================================
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 'triangle', 0.12, 0.14, 0);
+      playTone(659.25, 'triangle', 0.18, 0.14, 0.08);
+    }
+
+    function sfxWrong() {
+      playTone(220, 'sawtooth', 0.16, 0.12, 0);
+      playTone(175, 'sawtooth', 0.22, 0.12, 0.1);
+    }
+
+    function sfxWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        playTone(f, 'triangle', 0.22, 0.15, idx * 0.09);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // =========================================================================
+    // 2. بنك الأسئلة الشامل المستخرج بدقة من ورقة العمل (1 إلى 131)
+    // =========================================================================
+    // الأقسام: 'atom' (التركيب الذري), 'radio' (النشاط الإشعاعي), 'config' (التوزيع الإلكتروني), 'formulas' (الصيغ والمعادلات)
+    const QUESTION_BANK = [
+      // --- السؤال الأول: اختر الإجابة الصحيحة (1 - 56) ---
+      { id: 1, topic: 'atom', type: 'mcq', q: 'أصغر جسم يحتفظ بخواص العنصر هو:', options: ['الذرة', 'الأيون', 'المركب', 'الجزيء'], ans: 0, exp: 'الذرة هي أصغر جزء من العنصر يحتفظ بصفاته وخواصه الكيميائية.' },
+      { id: 2, topic: 'atom', type: 'mcq', q: 'يمكن رؤية الذرات باستخدام:', options: ['المنظار الفلكي', 'المجهر النفقي الماسح', 'المجهر الضوئي', 'العدسة المكبرة'], ans: 1, exp: 'المجهر النفقي الماسح (STM) يتيح رؤية الذرات المفردة وتصوير سطحها.' },
+      { id: 3, topic: 'atom', type: 'mcq', q: 'الأشعة المهبطية عبارة عن:', options: ['سيل من الجسيمات موجبة الشحنة', 'سيل من الجسيمات سالبة الشحنة', 'أشعة غير مشحونة', 'نوى ذرات الهيليوم'], ans: 1, exp: 'الأشعة المهبطية هي سيل من الإلكترونات سالبة الشحنة.' },
+      { id: 4, topic: 'atom', type: 'mcq', q: 'تنحرف الأشعة المهبطية عند وجود صفيحتين مشحونتين نحو الصفيحة:', options: ['المتعادلة', 'لا تنحرف', 'الموجبة', 'السالبة'], ans: 2, exp: 'لأن الأشعة المهبطية سالبة الشحنة فإنها تنجذب نحو الصفيحة الموجبة.' },
+      { id: 5, topic: 'atom', type: 'mcq', q: 'كتلة الإلكترون بالنسبة لكتلة ذرة الهيدروجين تساوي:', options: ['1/1840', '1840', '1/18', '1'], ans: 0, exp: 'كتلة الإلكترون ضئيلة جداً وتعادل 1/1840 من كتلة ذرة الهيدروجين (أو البروتون).' },
+      { id: 6, topic: 'atom', type: 'mcq', q: 'شحنة الإلكترون تساوي:', options: ['-1', '+1', 'صفر', '+2'], ans: 0, exp: 'يحمل الإلكترون شحنة كهربائية سالبة مقدارها -1.' },
+      { id: 7, topic: 'atom', type: 'mcq', q: 'استخدمت تجربة قطرة الزيت لمليكان لتحديد:', options: ['حجم النواة', 'شحنة الإلكترون', 'عدد النيوترونات', 'كتلة البروتون'], ans: 1, exp: 'تمكن العالم روبرت مليكان من حساب شحنة الإلكترون بدقة عبر تجربة قطرة الزيت.' },
+      { id: 8, topic: 'atom', type: 'mcq', q: 'بعد اكتشاف الإلكترون تصور طومسون نموذج الذرة على أنها:', options: ['كرة موجبة موزعة بانتظام مغروس فيها إلكترونات سالبة', 'نواة صغيرة تدور حولها الإلكترونات', 'كرة مصمتة لا تنقسم', 'مستويات طاقة محددة'], ans: 0, exp: 'نموذج طومسون شبه الذرة بكرة متجانسة موجبة الشحنة تنغرس بداخلها الإلكترونات السالبة.' },
+      { id: 9, topic: 'atom', type: 'mcq', q: 'غُلّفت الشاشة في تجربة صفيحة الذهب بمادة:', options: ['الذهب', 'كلوريد الصوديوم', 'كبريتيد الخارصين', 'الفضة'], ans: 2, exp: 'تُغلف الشاشة بكبريتيد الخارصين لأنها تُصدر وميضاً ضوئياً عند اصطدام جسيمات ألفا بها.' },
+      { id: 10, topic: 'atom', type: 'mcq', q: 'نفذ معظم جسيمات ألفا عبر صفيحة الذهب لأن:', options: ['الذرة كرة مصمتة', 'معظم حجم الذرة فراغ', 'النواة كبيرة', 'الإلكترونات موجبة'], ans: 1, exp: 'نفاذ معظم الجسيمات دون انحراف أثبت أن معظم حجم الذرة فراغ.' },
+      { id: 11, topic: 'atom', type: 'mcq', q: 'ارتداد عدد قليل جداً من جسيمات ألفا للخلف سببه:', options: ['اصطدامها بالإلكترونات', 'ضعف طاقتها', 'اصطدامها بالنواة الموجبة وتنافرها معها', 'امتصاص الصفيحة لها'], ans: 2, exp: 'جسيمات ألفا موجبة الشحنة، وعند اقترابها أو اصطدامها بالنواة الموجبة الكثيفة تتنافر وترتد.' },
+      { id: 12, topic: 'atom', type: 'mcq', q: 'أثبتت تجربة صفيحة الذهب لرذرفورد وجود:', options: ['إلكترونات سالبة فقط', 'ذرات بلا فراغ', 'جسيمات متعادلة فقط', 'نواة صغيرة كثيفة موجبة'], ans: 3, exp: 'اكتشف رذرفورد أن شحنة الذرة الموجبة ومعظم كتلتها تتركز في حيز صغير جداً وكثيف هو النواة.' },
+      { id: 13, topic: 'atom', type: 'mcq', q: 'تحتوي نواة الذرة على:', options: ['إلكترونات ونيوترونات', 'إلكترونات فقط', 'بروتونات ونيوترونات', 'إلكترونات وبروتونات'], ans: 2, exp: 'تتكون النواة من بروتونات موجبة ونيوترونات متعادلة.' },
+      { id: 14, topic: 'atom', type: 'mcq', q: 'الجسيم الذي كتلته قريبة من كتلة البروتون ولا يحمل شحنة هو:', options: ['جسيم ألفا', 'النيوترون', 'الإلكترون', 'جسيم بيتا'], ans: 1, exp: 'النيوترون جسيم متعادل كهربائياً (شحنته صفر) وكتلته تساوي كتلة البروتون تقريباً.' },
+      { id: 15, topic: 'atom', type: 'mcq', q: 'الجسيمان المسؤولان عن معظم كتلة الذرة هما:', options: ['الإلكترونات فقط', 'البروتونات والنيوترونات', 'الإلكترونات والنيوترونات', 'الإلكترونات والبروتونات'], ans: 1, exp: 'تتركز 99.97% من كتلة الذرة في النواة المكونة من البروتونات والنيوترونات.' },
+      { id: 16, topic: 'atom', type: 'mcq', q: 'تمثل كتلة النواة من كتلة الذرة حوالي:', options: ['99.97%', '50%', '0.0001%', '10%'], ans: 0, exp: 'تمثل النواة 99.97% من كتلة الذرة رغم صغر حجمها الشديد.' },
+      { id: 17, topic: 'atom', type: 'mcq', q: 'يزيد قطر الذرة عن قطر نواتها حوالي:', options: ['مرتين', '100 مرة', '10000 مرة', '10 مرات'], ans: 2, exp: 'قطر الذرة أكبر من قطر نواتها بنحو 10,000 مرة.' },
+      { id: 18, topic: 'atom', type: 'mcq', q: 'سبب بقاء الإلكترون في الفراغ المحيط بالنواة هو:', options: ['كبر كتلته', 'تنافره مع النواة', 'تعادله كهربائياً', 'انجذابه إلى شحنة النواة الموجبة'], ans: 3, exp: 'قوة التجاذب الكهربائي بين الإلكترون السالب والنواة الموجبة تبقيه مرتبطاً بالذرة.' },
+      { id: 19, topic: 'atom', type: 'mcq', q: 'العدد الذري هو عدد:', options: ['الإلكترونات والنيوترونات', 'النيوترونات', 'البروتونات في النواة', 'جميع جسيمات الذرة'], ans: 2, exp: 'العدد الذري يمثل عدد البروتونات في نواة ذرة العنصر.' },
+      { id: 20, topic: 'atom', type: 'mcq', q: 'العدد الكتلي يساوي:', options: ['عدد البروتونات + عدد النيوترونات', 'عدد النيوترونات فقط', 'عدد الإلكترونات فقط', 'عدد البروتونات - عدد النيوترونات'], ans: 0, exp: 'العدد الكتلي = العدد الذري (البروتونات) + عدد النيوترونات.' },
+      { id: 21, topic: 'atom', type: 'mcq', q: 'الجسيمات التي تحدد هوية ذرة عنصر معين هي:', options: ['البروتونات', 'البروتونات والنيوترونات معاً', 'النيوترونات', 'الإلكترونات'], ans: 0, exp: 'عدد البروتونات (العدد الذري) هو البصمة المميزة لكل عنصر كيميائي.' },
+      { id: 22, topic: 'atom', type: 'mcq', q: 'النظائر ذرات لها العدد نفسه من:', options: ['البروتونات وتختلف في النيوترونات', 'الإلكترونات والنيوترونات فقط', 'النيوترونات وتختلف في البروتونات', 'الكتلة الذرية'], ans: 0, exp: 'النظائر تتساوى في العدد الذري (البروتونات) وتختلف في عدد النيوترونات وبالتالي العدد الكتلي.' },
+      { id: 23, topic: 'atom', type: 'mcq', q: 'عدد النيوترونات في نظير الليثيوم-7 (العدد الذري = 3) يساوي:', options: ['4', '7', '10', '3'], ans: 0, exp: 'عدد النيوترونات = العدد الكتلي - العدد الذري = 7 - 3 = 4.' },
+      { id: 24, topic: 'atom', type: 'mcq', q: 'العدد الكتلي لذرة تحوي 25 بروتوناً و 30 نيوتروناً يساوي:', options: ['55', '30', '25', '5'], ans: 0, exp: 'العدد الكتلي = 25 + 30 = 55.' },
+      { id: 25, topic: 'atom', type: 'mcq', q: 'عدد الإلكترونات في ذرة الذهب المتعادلة (العدد الذري = 79) يساوي:', options: ['79', '197', '118', 'صفر'], ans: 0, exp: 'في الذرة المتعادلة كهربائياً: عدد الإلكترونات = عدد البروتونات = العدد الذري = 79.' },
+      { id: 26, topic: 'atom', type: 'mcq', q: 'وحدة الكتل الذرية (amu) تساوي:', options: ['1/12 من كتلة ذرة الكربون-12', 'كتلة إلكترون واحد', '12 جراماً', 'كتلة ذرة الهيدروجين'], ans: 0, exp: 'اتفق العلماء على تعريف وحدة الكتل الذرية بأنها 1/12 من كتلة ذرة نظير الكربون-12.' },
+      { id: 27, topic: 'atom', type: 'mcq', q: 'الكتلة الذرية للعنصر هي:', options: ['كتلة أكثر نظائره وجوداً', 'مجموع بروتوناته ونيوتروناته', 'عدد إلكتروناته', 'المتوسط الموزون لكتل نظائره'], ans: 3, exp: 'الكتلة الذرية في الجدول الدوري هي المتوسط الموزون لكتل جميع نظائر العنصر الموجودة في الطبيعة.' },
+      { id: 28, topic: 'atom', type: 'mcq', q: 'للنيتروجين نظيران N-14 و N-15 وكتلته الذرية 14.007، فالنظير الأكثر وجوداً في الطبيعة هو:', options: ['N-14', 'N-15', 'متساويان', 'لا يمكن تحديده'], ans: 0, exp: 'لأن المتوسط 14.007 قريب جداً من 14، فإن نظير N-14 هو الأكثر وفرة بكثير.' },
+
+      // --- النشاط الإشعاعي والمطياف (29 - 39) ---
+      { id: 29, topic: 'radio', type: 'mcq', q: 'تسمى عملية إصدار بعض المواد للإشعاعات تلقائياً:', options: ['الاحتراق', 'التأكسد', 'النشاط الإشعاعي', 'التبخر'], ans: 2, exp: 'النشاط الإشعاعي هو انبعاث الإشعاعات تلقائياً من الأنوية غير المستقرة.' },
+      { id: 30, topic: 'radio', type: 'mcq', q: 'جسيم ألفا (α) هو نواة ذرة:', options: ['الكربون', 'الليثيوم', 'الهيليوم', 'الهيدروجين'], ans: 2, exp: 'يتكون جسيم ألفا من بروتونين ونيوترونين، أي أنه يماثل نواة ذرة الهيليوم He-4.' },
+      { id: 31, topic: 'radio', type: 'mcq', q: 'شحنة جسيم ألفا تساوي:', options: ['صفر', '+2', '-1', '+1'], ans: 1, exp: 'يحتوي جسيم ألفا على بروتونين لذا شحنته تساوي +2.' },
+      { id: 32, topic: 'radio', type: 'mcq', q: 'جسيم بيتا (β) عبارة عن:', options: ['بروتون', 'نواة هيليوم', 'نيوترون', 'إلكترون'], ans: 3, exp: 'جسيم بيتا هو إلكترون عالي السرعة ينبعث من النواة عند تحول نيوترون إلى بروتون.' },
+      { id: 33, topic: 'radio', type: 'mcq', q: 'أشعة جاما (γ) عبارة عن أشعة:', options: ['موجبة الشحنة', 'سالبة الشحنة', 'غير مشحونة وعالية الطاقة', 'جسيمات ثقيلة'], ans: 2, exp: 'أشعة جاما موجات كهرومغناطيسية عالية الطاقة وعديمة الشحنة والكتلة.' },
+      { id: 34, topic: 'radio', type: 'mcq', q: 'تنحرف جسيمات بيتا في المجال الكهربائي نحو الصفيحة:', options: ['الموجبة', 'الأرضية', 'السالبة', 'لا تنحرف'], ans: 0, exp: 'لأن جسيمات بيتا إلكترونات سالبة الشحنة فإنها تنحرف نحو الصفيحة الموجبة.' },
+      { id: 35, topic: 'radio', type: 'mcq', q: 'عند إصدار جسيم ألفا يتغير العدد الذري بمقدار:', options: ['لا يتغير', '-4', '-2', '+2'], ans: 2, exp: 'تفقد النواة بروتونين ونيوترونين، فينقص العدد الذري بمقدار 2 والكتلي بمقدار 4.' },
+      { id: 36, topic: 'radio', type: 'mcq', q: 'عند إصدار جسيم بيتا يتغير العدد الذري بمقدار:', options: ['لا يتغير', '-2', '-1', '+1'], ans: 3, exp: 'يتحول نيوترون إلى بروتون وإلكترون، فيزداد العدد الذري بمقدار +1.' },
+      { id: 37, topic: 'radio', type: 'mcq', q: 'عند إصدار أشعة جاما فإن العدد الكتلي:', options: ['يزيد 1', 'ينقص 4', 'لا يتغير', 'ينقص 1'], ans: 2, exp: 'أشعة جاما طاقة صرفة بلا كتلة أو شحنة، لذا لا يتغير العدد الذري ولا العدد الكتلي.' },
+      { id: 38, topic: 'radio', type: 'mcq', q: 'الأشعة المسؤولة عن معظم الطاقة المفقودة في التحلل الإشعاعي هي:', options: ['الأشعة المهبطية', 'جسيمات بيتا', 'جسيمات ألفا', 'أشعة جاما'], ans: 3, exp: 'أشعة جاما ذات طاقة عالية جداً وترافق تحللات ألفا وبيتا لتخليص النواة من الطاقة الزائدة.' },
+      { id: 39, topic: 'radio', type: 'mcq', q: 'يستخدم جهاز مطياف الكتلة في:', options: ['قياس الضغط', 'قياس الحجم', 'قياس درجة الحرارة', 'تحليل العينات والتعرف على مكوناتها'], ans: 3, exp: 'يفصل مطياف الكتلة الأيونات حسب نسبة كتلتها إلى شحنتها لتحديد النظائر ومكونات العينات.' },
+
+      // --- التوزيع الإلكتروني (40 - 47) ---
+      { id: 40, topic: 'config', type: 'mcq', q: 'أقصى عدد من الإلكترونات يتسع له المستوى الرئيس الثالث (n=3):', options: ['32', '18', '2', '8'], ans: 1, exp: 'من العلاقة 2n²: 2 × (3)² = 2 × 9 = 18 إلكتروناً.' },
+      { id: 41, topic: 'config', type: 'mcq', q: 'تحسب السعة القصوى للمستوى الرئيس n من العلاقة:', options: ['n²', '2n + 2', '2n²', '2n'], ans: 2, exp: 'العلاقة الرياضية لحساب أقصى عدد للإلكترونات في المستوى الرئيس هي 2n².' },
+      { id: 42, topic: 'config', type: 'mcq', q: 'ترتيب المستويات الفرعية من الأقل طاقة إلى الأعلى هو:', options: ['s < p < d < f', 'f < d < p < s', 'd < s < f < p', 'p < d < f < s'], ans: 0, exp: 'تزداد طاقة المستويات الفرعية بالترتيب: s ثم p ثم d ثم f.' },
+      { id: 43, topic: 'config', type: 'mcq', q: 'المستوى الفرعي d يتسع كحد أقصى لـ:', options: ['2 إلكترون', '14 إلكتروناً', '6 إلكترونات', '10 إلكترونات'], ans: 3, exp: 'سعة المستويات الفرعية: s=2، p=6، d=10، f=14.' },
+      { id: 44, topic: 'config', type: 'mcq', q: 'في الرمز 2p⁵ الرقم 5 يدل على:', options: ['مستوى الطاقة الرئيس', 'المستوى الفرعي', 'عدد الإلكترونات', 'العدد الذري'], ans: 2, exp: 'الرقم 2 يدل على المستوى الرئيس، p المستوى الفرعي، والأس 5 يدل على عدد الإلكترونات.' },
+      { id: 45, topic: 'config', type: 'mcq', q: 'التوزيع الإلكتروني الصحيح لذرة الكلور (العدد الذري = 17):', options: ['1s² 2s² 2p⁶ 3s² 3p⁵', '1s² 2s² 2p⁶ 3s² 3p⁶', '1s² 2s² 2p⁵ 3s² 3p⁶', '1s² 2s² 2p⁶ 3s² 3p⁴'], ans: 0, exp: 'مجموع الإلكترونات: 2 + 2 + 6 + 2 + 5 = 17 إلكتروناً.' },
+      { id: 46, topic: 'config', type: 'mcq', q: 'العنصران اللذان يشذ توزيعهما الإلكتروني عن الترتيب المتوقع هما:', options: ['Cu و Cr', 'B و C', 'Fe و Co', 'Na و Cl'], ans: 0, exp: 'الكروم (Cr₂₄) والنحاس (Cu₂₉) يشذان في التوزيع ليصبح المستوى 3d نصف ممتلئ أو ممتلئ تماماً لأكثر استقراراً.' },
+      { id: 47, topic: 'config', type: 'mcq', q: 'عند كتابة التوزيع الإلكتروني للأيون الموجب نطرح من العدد الذري:', options: ['صفراً', 'عدد النيوترونات', 'مقدار الشحنة الموجبة', 'العدد الكتلي'], ans: 2, exp: 'الأيون الموجب فقد إلكترونات بعدد شحنته الموجبة، لذا نطرح مقدار الشحنة من العدد الذري.' },
+
+      // --- الصيغ والمعادلات الكيميائية (48 - 56) ---
+      { id: 48, topic: 'formulas', type: 'mcq', q: 'الصيغة الكيميائية لمركب أكسيد الصوديوم هي:', options: ['Na₂O', 'NaO', 'Na₂O₂', 'NaO₂'], ans: 0, exp: 'تكافؤ الصوديوم (+1) والأكسجين (-2)، وبمبادلة التكافؤات تنتج الصيغة Na₂O.' },
+      { id: 49, topic: 'formulas', type: 'mcq', q: 'الصيغة الكيميائية لمركب هيدروكسيد الألومنيوم هي:', options: ['AlOH₃', 'Al(OH)₃', 'Al₃OH', 'Al₃(OH)'], ans: 1, exp: 'تكافؤ الألومنيوم (+3) ومجموعة الهيدروكسيد OH (-1)، فنضع الجذر بين قوسين: Al(OH)₃.' },
+      { id: 50, topic: 'formulas', type: 'mcq', q: 'اسم المركب NaBr هو:', options: ['بروميت الصوديوم', 'بروم الصوديوم', 'برومات الصوديوم', 'بروميد الصوديوم'], ans: 3, exp: 'يُضاف المقطع (يد) لاسم اللافلز السالب (بروميد) ثم اسم الفلز (الصوديوم).' },
+      { id: 51, topic: 'formulas', type: 'mcq', q: 'اسم المركب Ag₂CrO₄ هو:', options: ['كرومات الفضة', 'كروميت الفضة', 'كلوريد الفضة', 'ثاني كرومات الفضة'], ans: 0, exp: 'الأيون CrO₄²⁻ يسمى أيون الكرومات، لذا المركب هو كرومات الفضة.' },
+      { id: 52, topic: 'formulas', type: 'mcq', q: 'اسم المركب Cu(NO₃)₂ هو نترات النحاس:', options: ['(II)', '(I)', '(III)', '(IV)'], ans: 0, exp: 'لأن هناك مجموعتي نترات (-1 × 2 = -2)، فإن شحنة النحاس هنا +2 ويُكتب (II).' },
+      { id: 53, topic: 'formulas', type: 'mcq', q: 'يدل الرمز Δ فوق السهم في المعادلة الكيميائية على:', options: ['الحالة الصلبة', 'المحلول المائي', 'التسخين', 'التفاعل العكسي'], ans: 2, exp: 'المثلث (Δ) فوق السهم يعني تسخين المتفاعلات.' },
+      { id: 54, topic: 'formulas', type: 'mcq', q: 'الرمز (aq) أسفل يمين المادة في المعادلة يشير إلى:', options: ['الحالة السائلة', 'الحالة الصلبة', 'الحالة الغازية', 'المحلول المائي'], ans: 3, exp: 'الرمز (aq) اختصار لكلمة Aqueous أي محلول مائي (مذاب في الماء).' },
+      { id: 55, topic: 'formulas', type: 'mcq', q: 'الهالوجينات (مثل الكلور والبروم) تكتب في المعادلات على هيئة جزيئات:', options: ['ثلاثية الذرة', 'ذرات منفردة', 'ثنائية الذرة', 'أحادية الذرة'], ans: 2, exp: 'الهالوجينات عناصر نشطة توجد في الطبيعة على شكل جزيئات ثنائية الذرة: F₂, Cl₂, Br₂, I₂.' },
+      { id: 56, topic: 'formulas', type: 'mcq', q: 'وزن المعادلة الكيميائية يحقق قانون:', options: ['الجاذبية', 'النسب المتضاعفة', 'حفظ الكتلة', 'النسب الثابتة'], ans: 2, exp: 'قانون حفظ الكتلة ينص على أن عدد ذرات كل عنصر في المتفاعلات يجب أن يساوي عددها في النواتج.' },
+
+      // --- السؤال الثاني: صح أم خطأ (57 - 86) ---
+      { id: 57, topic: 'atom', type: 'tf', q: 'الذرة أصغر جسم يحتفظ بخواص العنصر.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة.' },
+      { id: 58, topic: 'atom', type: 'tf', q: 'لا يمكن رؤية الذرات بأي جهاز علمي.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: يمكن رؤية الذرات باستخدام المجهر النفقي الماسح (STM).' },
+      { id: 59, topic: 'atom', type: 'tf', q: 'الأشعة المهبطية تنحرف نحو الصفيحة السالبة.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: تنحرف نحو الصفيحة الموجبة لأنها سالبة الشحنة.' },
+      { id: 60, topic: 'atom', type: 'tf', q: 'كتلة الإلكترون تساوي كتلة البروتون.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: كتلة الإلكترون تساوي 1/1840 فقط من كتلة البروتون.' },
+      { id: 61, topic: 'atom', type: 'tf', q: 'معظم حجم الذرة فراغ.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة، وهذا ما أثبتته تجربة صفيحة الذهب.' },
+      { id: 62, topic: 'atom', type: 'tf', q: 'تتركز معظم كتلة الذرة في النواة.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة (99.97% من كتلة الذرة في النواة).' },
+      { id: 63, topic: 'atom', type: 'tf', q: 'النيوترون جسيم موجب الشحنة.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: النيوترون متعادل الشحنة (شحنته = صفر)، أما البروتون فهو الموجب.' },
+      { id: 64, topic: 'atom', type: 'tf', q: 'الذرة المتعادلة عدد بروتوناتها يساوي عدد إلكتروناتها.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة، لذا محصلة شحنتها الكهربائية تساوي صفراً.' },
+      { id: 65, topic: 'atom', type: 'tf', q: 'النظائر تختلف في عدد البروتونات.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: النظائر تتساوى في عدد البروتونات وتختلف في عدد النيوترونات.' },
+      { id: 66, topic: 'atom', type: 'tf', q: 'العدد الكتلي = العدد الذري + عدد النيوترونات.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة.' },
+      { id: 67, topic: 'atom', type: 'tf', q: 'متوسط الكتلة الذرية ليس بالضرورة عدداً صحيحاً.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة، لأنه متوسط موزون لكتل النظائر المختلفة ونسب وجودها.' },
+      { id: 68, topic: 'radio', type: 'tf', q: 'جسيم بيتا هو نواة ذرة الهيليوم.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: جسيم ألفا هو نواة الهيليوم، أما جسيم بيتا فهو إلكترون.' },
+      { id: 69, topic: 'radio', type: 'tf', q: 'أشعة جاما لا تنحرف في المجال الكهربائي.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة لأنها عديمة الشحنة الكهربائية.' },
+      { id: 70, topic: 'radio', type: 'tf', q: 'عند إصدار جسيم ألفا ينقص العدد الكتلي بمقدار 4.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة (وينقص العدد الذري بمقدار 2).' },
+      { id: 71, topic: 'config', type: 'tf', q: 'يتسع المستوى الرئيس الأول لثمانية إلكترونات.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: يتسع المستوى الأول لإلكترونين فقط (2 × 1² = 2).' },
+      { id: 72, topic: 'config', type: 'tf', q: 'المستوى الفرعي s أقل طاقة من المستوى الفرعي p.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة (s < p < d < f).' },
+      { id: 73, topic: 'config', type: 'tf', q: 'التوزيع الإلكتروني لذرتي Cr و Cu لا يتبع الترتيب المتوقع.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة: ينتقل إلكترون من 4s إلى 3d لزيادة استقرار الذرة.' },
+      { id: 74, topic: 'config', type: 'tf', q: 'عند كتابة التوزيع الإلكتروني للأيون السالب نطرح مقدار الشحنة من العدد الذري.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: الأيون السالب اكتسب إلكترونات، لذا نجمع مقدار الشحنة مع العدد الذري.' },
+      { id: 75, topic: 'formulas', type: 'tf', q: 'يكتب الأيون الموجب في الصيغة الكيميائية على اليمين.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: يكتب الأيون الموجب على اليسار والأيون السالب على اليمين (مثل NaCl).' },
+      { id: 76, topic: 'formulas', type: 'tf', q: 'عند تساوي التكافؤات لا تكتب أعدادها في الصيغة النهائية.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة، مثل Ca²⁺ و O²⁻ يُكتب CaO.' },
+      { id: 77, topic: 'formulas', type: 'tf', q: 'توضع الجذور (الأيونات متعددة الذرات) بين قوسين عند الحاجة إلى أكثر من وحدة منها في الصيغة.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة، مثل Ca(OH)₂ و Al₂(SO₄)₃.' },
+      { id: 78, topic: 'formulas', type: 'tf', q: 'عند تسمية المركب الأيوني بالعربية يسمى الأيون السالب أولاً ثم الأيون الموجب.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة: نقول كلوريد (سالب) الصوديوم (موجب).' },
+      { id: 79, topic: 'formulas', type: 'tf', q: 'يدل الرمز (g) على الحالة السائلة.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: (g) يدل على الحالة الغازية (Gas)، بينما (l) للحالة السائلة.' },
+      { id: 80, topic: 'formulas', type: 'tf', q: 'تكتب الهالوجينات في المعادلات الكيميائية على هيئة ذرات منفردة.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: تكتب على هيئة جزيئات ثنائية الذرة مثل Cl₂ و Br₂.' },
+      { id: 81, topic: 'formulas', type: 'tf', q: 'وزن المعادلة الكيميائية يحقق قانون حفظ الكتلة.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة.' },
+      { id: 82, topic: 'formulas', type: 'tf', q: 'تكتب الفلزات في المعادلات الكيميائية على هيئة ذرات منفردة.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة، مثل Na, Fe, Cu, Al.' },
+      { id: 83, topic: 'formulas', type: 'tf', q: 'المعادلة Cl₂ + H₂ → 2HCl معادلة موزونة.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة: ذرتا كلور وذرتا هيدروجين في كل طرف.' },
+      { id: 84, topic: 'formulas', type: 'tf', q: 'المعادلة Na + Cl₂ → NaCl معادلة موزونة.', options: ['صح ✔️', 'خطأ ❌'], ans: 1, exp: 'عبارة خاطئة: ذرات الكلور غير موزونة، والصحيح 2Na + Cl₂ → 2NaCl.' },
+      { id: 85, topic: 'radio', type: 'tf', q: 'يحدث النشاط الإشعاعي بسبب عدم استقرار النواة.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة: تسعى النواة للوصول لحالة الاستقرار بإطلاق إشعاعات.' },
+      { id: 86, topic: 'formulas', type: 'tf', q: 'تغير لون المحلول وانطلاق غاز من أدلة حدوث التفاعل الكيميائي.', options: ['صح ✔️', 'خطأ ❌'], ans: 0, exp: 'عبارة صحيحة (إضافة إلى تكون راسب أو تغير درجة الحرارة).' },
+
+      // --- السؤال الثالث: أكمل الفراغات والحسابات الكيميائية (87 - 110 + مسائل مختارة من 117-130) ---
+      { id: 87, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: يمكن رؤية الذرات بجهاز المجهر .......... الماسح.', options: ['النفقي', 'الضوئي', 'الفلكي', 'البسيط'], ans: 0, exp: 'المجهر النفقي الماسح (STM).' },
+      { id: 88, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: تتكون نواة الذرة من البروتونات و .......... .', options: ['النيوترونات', 'الإلكترونات', 'الفوتونات', 'جسيمات بيتا'], ans: 0, exp: 'تحتوي النواة على البروتونات والنيوترونات.' },
+      { id: 89, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: شحنة البروتون تساوي .......... .', options: ['+1', '-1', 'صفر', '+2'], ans: 0, exp: 'البروتون يحمل شحنة موجبة مقدارها +1.' },
+      { id: 90, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: كتلة الإلكترون تساوي .......... من كتلة ذرة الهيدروجين.', options: ['1/1840', '1/12', '1/2', '1840'], ans: 0, exp: 'كتلة الإلكترون تساوي 1/1840 من كتلة ذرة الهيدروجين.' },
+      { id: 91, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: العدد الذري للعنصر يساوي عدد .......... في نواته.', options: ['البروتونات', 'النيوترونات', 'النيوكليونات', 'مستويات الطاقة'], ans: 0, exp: 'العدد الذري = عدد البروتونات في النواة.' },
+      { id: 92, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: العدد الكتلي لذرة فيها 11 بروتوناً و 12 نيوتروناً يساوي .......... .', options: ['23', '11', '12', '1'], ans: 0, exp: 'العدد الكتلي = 11 + 12 = 23 (ذرة الصوديوم).' },
+      { id: 93, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: عدد النيوترونات في ذرة ⁷⁰Zn (العدد الذري = 30) يساوي .......... .', options: ['40', '30', '70', '100'], ans: 0, exp: 'عدد النيوترونات = 70 - 30 = 40 نيوتروناً.' },
+      { id: 94, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: الذرات التي لها العدد الذري نفسه وتختلف في العدد الكتلي تسمى .......... .', options: ['النظائر', 'الأيونات', 'الجزيئات', 'المركبات'], ans: 0, exp: 'النظائر هي ذرات العنصر نفسه تختلف في عدد النيوترونات والكتلة.' },
+      { id: 95, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: وحدة الكتلة الذرية تساوي .......... من كتلة ذرة الكربون-12.', options: ['1/12', '1/1840', '1/6', '1/10'], ans: 0, exp: '1 amu = 1/12 من كتلة ذرة الكربون-12.' },
+      { id: 96, topic: 'atom', type: 'fill', q: 'أكمل الفراغ: الكتلة الذرية للنحاس ليست عدداً صحيحاً لأنه يوجد على هيئة .......... مختلفة الكتلة.', options: ['نظائر', 'أيونات', 'مركبات', 'فلزات'], ans: 0, exp: 'لوجود عدة نظائر طبيعية للنحاس بنسب متفاوتة.' },
+      { id: 97, topic: 'radio', type: 'fill', q: 'أكمل الفراغ: تسمى الأشعة غير المشحونة المرافقة لألفا وبيتا أشعة .......... .', options: ['جاما', 'المهبط', 'ألفا', 'بيتا'], ans: 0, exp: 'أشعة جاما (γ) غير مشحونة وعالية الطاقة.' },
+      { id: 98, topic: 'radio', type: 'fill', q: 'أكمل الفراغ: عند إصدار جسيم ألفا ينقص العدد الكتلي بمقدار .......... .', options: ['4', '2', '1', 'صفر'], ans: 0, exp: 'ينقص العدد الكتلي بمقدار 4 والذري بمقدار 2.' },
+      { id: 99, topic: 'radio', type: 'fill', q: 'أكمل الفراغ: عند إصدار جسيم بيتا يزداد العدد الذري بمقدار .......... .', options: ['1', '2', '4', 'صفر'], ans: 0, exp: 'يزداد العدد الذري بمقدار +1 ويبقى العدد الكتلي ثابتاً.' },
+      { id: 100, topic: 'config', type: 'fill', q: 'أكمل الفراغ: يتسع المستوى الرئيس الثاني لـ .......... إلكترونات.', options: ['8', '2', '18', '32'], ans: 0, exp: 'من العلاقة 2n²: 2 × (2)² = 8 إلكترونات.' },
+      { id: 101, topic: 'config', type: 'fill', q: 'أكمل الفراغ: ترتيب المستويات الفرعية حسب الطاقة: s < p < .......... < f', options: ['d', 'g', 'k', 'm'], ans: 0, exp: 'الترتيب التصاعدي للطاقة: s < p < d < f.' },
+      { id: 102, topic: 'config', type: 'fill', q: 'أكمل الفراغ: عدد إلكترونات المستوى 2p في ذرة النيون (العدد الذري = 10) هو .......... .', options: ['6', '2', '8', '10'], ans: 0, exp: 'توزيع النيون: 1s² 2s² 2p⁶، إذن يحتوي 2p على 6 إلكترونات.' },
+      { id: 103, topic: 'config', type: 'fill', q: 'أكمل الفراغ: العنصران الشاذان في التوزيع الإلكتروني هما Cr و .......... .', options: ['Cu', 'Fe', 'Zn', 'Ag'], ans: 0, exp: 'الكروم Cr (24) والنحاس Cu (29).' },
+      { id: 104, topic: 'formulas', type: 'fill', q: 'أكمل الفراغ: صيغة كلوريد البوتاسيوم هي .......... .', options: ['KCl', 'K₂Cl', 'KCl₂', 'PCl'], ans: 0, exp: 'البوتاسيوم K (+1) والكلور Cl (-1) فتكون الصيغة KCl.' },
+      { id: 105, topic: 'formulas', type: 'fill', q: 'أكمل الفراغ: صيغة كبريتيد الهيدروجين هي .......... .', options: ['H₂S', 'HS', 'HS₂', 'H₂SO₄'], ans: 0, exp: 'الهيدروجين (+1) والكبريتيد (-2) فتكون الصيغة H₂S.' },
+      { id: 106, topic: 'formulas', type: 'fill', q: 'أكمل الفراغ: صيغة فوسفات الكالسيوم هي .......... .', options: ['Ca₃(PO₄)₂', 'CaPO₄', 'Ca₂(PO₄)₃', 'Ca₃PO₄'], ans: 0, exp: 'الكالسيوم (+2) والفوسفات (-3)، وبالمبادلة: Ca₃(PO₄)₂.' },
+      { id: 107, topic: 'formulas', type: 'fill', q: 'أكمل الفراغ: يسمى المركب Fe₂O₃ أكسيد الحديد .......... .', options: ['(III)', '(II)', '(I)', '(IV)'], ans: 0, exp: 'لأن الأكسجين 3 × (-2) = -6، فإن ذرتي الحديد +6 أي كل ذرة حديد (+3) وتُكتب (III).' },
+      { id: 108, topic: 'formulas', type: 'fill', q: 'أكمل الفراغ: يشير الرمز (s) في المعادلات إلى الحالة .......... .', options: ['الصلبة', 'السائلة', 'الغازية', 'المحلول المائي'], ans: 0, exp: 'الرمز (s) اختصار Solid أي الحالة الصلبة.' },
+      { id: 109, topic: 'formulas', type: 'fill', q: 'أكمل الفراغ: الهالوجينات هي عناصر المجموعة رقم .......... في الجدول الدوري.', options: ['17', '1', '2', '18'], ans: 0, exp: 'تقع الهالوجينات (F, Cl, Br, I) في المجموعة 17.' },
+      { id: 110, topic: 'formulas', type: 'fill', q: 'أكمل المعادلة الموزونة: 2Cu + O₂ → ..........', options: ['2CuO', 'Cu₂O', 'CuO₂', '2CuO₂'], ans: 0, exp: '2Cu + O₂ → 2CuO (ذرتا نحاس وذرتا أكسجين في كل طرف).' },
+
+      // --- مسائل وتطبيقات تفاعلية من السؤال الخامس (117, 119, 122, 125, 126, 129, 130) ---
+      { id: 117, topic: 'atom', type: 'fill', q: 'مسألة (117): ذرة عددها الكتلي 55 وعدد نيوتروناتها يزيد عن عددها الذري بمقدار 5، فما عدد بروتوناتها ورمزها؟', options: ['25 بروتون (Mn)', '30 بروتون (Zn)', '25 بروتون (Fe)', '20 بروتون (Ca)'], ans: 0, exp: 'Z + (Z + 5) = 55 ← 2Z = 50 ← العدد الذري Z = 25 (المنغنيز Mn) والنيوترونات = 30.' },
+      { id: 119, topic: 'atom', type: 'fill', q: 'مسألة (119): عنصر له نظيران: الأول كتلته 62.93 amu ونسبته 69.2%، والثاني 64.928 amu ونسبته 30.8%. ما كتلته الذرية؟', options: ['63.546 amu', '63.929 amu', '62.930 amu', '64.500 amu'], ans: 0, exp: '(62.93 × 0.692) + (64.928 × 0.308) = 43.547 + 19.998 = 63.546 amu (عنصر النحاس).' },
+      { id: 122, topic: 'radio', type: 'fill', q: 'مسألة (122): أكمل المعادلة النووية: ²²⁶₈₈Ra → ²²²₈₆Rn + ........', options: ['⁴₂He (جسيم ألفا)', '⁰₋₁e (جسيم بيتا)', 'γ (أشعة جاما)', '¹₀n (نيوترون)'], ans: 0, exp: 'الفرق في العدد الكتلي = 226 - 222 = 4، والذري = 88 - 86 = 2، إذن الناتج جسيم ألفا ⁴₂He.' },
+      { id: 125, topic: 'config', type: 'fill', q: 'مسألة (125): ما التوزيع الإلكتروني الصحيح لذرة الحديد Fe (العدد الذري = 26)؟', options: ['1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶', '1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁸', '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁸', '1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹ 3d⁷'], ans: 0, exp: 'مجموع الإلكترونات = 26: يمتلئ 4s² أولاً ثم توضع 6 إلكترونات في 3d⁶.' },
+      { id: 126, topic: 'config', type: 'fill', q: 'مسألة (126): ما التوزيع الإلكتروني لأيون الحديد الثلاثي Fe³⁺ (علماً أن Fe = 26)؟', options: ['1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵', '1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d³', '1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹ 3d⁴', '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶'], ans: 0, exp: 'يفقد الحديد 3 إلكترونات: إلكترونين من المستوى الخارجي 4s² ثم إلكتروناً من 3d⁶ ليصبح 3d⁵.' },
+      { id: 129, topic: 'formulas', type: 'fill', q: 'مسألة (129): اختر المعادلة الرمزية الموزونة لتفاعل: ألومنيوم صلب + بروم سائل ← بروميد الألومنيوم الصلب:', options: ['2Al(s) + 3Br₂(l) → 2AlBr₃(s)', 'Al(s) + Br₂(l) → AlBr₂(s)', '2Al(s) + 3Br(l) → Al₂Br₃(s)', 'Al(s) + 3Br₂(l) → AlBr₃(s)'], ans: 0, exp: 'البروم جزيء ثنائي الذرة Br₂، وتكافؤ Al (+3) و Br (-1) فالناتج AlBr₃، وبالوزن نضرب في 2 و 3.' }
+    ];
+
+    // =========================================================================
+    // 3. مجموعات المزاوجة الخمس من السؤال الرابع
+    // =========================================================================
+    const MATCHING_SETS = [
+      {
+        title: 'المجموعة 1: المفاهيم الذرية',
+        pairs: [
+          { id: 'm1_1', left: 'الذرة', right: 'أصغر جسم يحتفظ بخواص العنصر' },
+          { id: 'm1_2', left: 'العدد الذري', right: 'عدد البروتونات في النواة' },
+          { id: 'm1_3', left: 'العدد الكتلي', right: 'مجموع عدد البروتونات والنيوترونات' },
+          { id: 'm1_4', left: 'النظائر', right: 'ذرات لها العدد الذري نفسه وتختلف في النيوترونات' },
+          { id: 'm1_5', left: 'وحدة الكتل الذرية (amu)', right: '1/12 من كتلة ذرة الكربون-12' }
+        ]
+      },
+      {
+        title: 'المجموعة 2: جسيمات الذرة والإشعاعات',
+        pairs: [
+          { id: 'm2_1', left: 'الإلكترون', right: 'شحنته -1 وكتلته 1/1840' },
+          { id: 'm2_2', left: 'البروتون', right: 'شحنته +1 وكتلته 1 amu' },
+          { id: 'm2_3', left: 'النيوترون', right: 'متعادل وكتلته قريبة من كتلة البروتون' },
+          { id: 'm2_4', left: 'جسيم ألفا', right: 'نواة هيليوم شحنتها +2' },
+          { id: 'm2_5', left: 'جسيم بيتا', right: 'إلكترون سريع يصدر من النواة' }
+        ]
+      },
+      {
+        title: 'المجموعة 3: التجارب والأجهزة',
+        pairs: [
+          { id: 'm3_1', left: 'تجربة صفيحة الذهب', right: 'اكتشاف النواة الموجبة الصغيرة' },
+          { id: 'm3_2', left: 'تجربة قطرة الزيت', right: 'تحديد شحنة الإلكترون' },
+          { id: 'm3_3', left: 'أنبوب الأشعة المهبطية', right: 'اكتشاف الإلكترون' },
+          { id: 'm3_4', left: 'أشعة جاما', right: 'عالية الطاقة وغير مشحونة' },
+          { id: 'm3_5', left: 'مطياف الكتلة', right: 'تحليل مكونات عينة مجهولة' }
+        ]
+      },
+      {
+        title: 'المجموعة 4: الصيغ والأسماء الكيميائية',
+        pairs: [
+          { id: 'm4_1', left: 'Na₂O', right: 'أكسيد الصوديوم' },
+          { id: 'm4_2', left: 'Al(OH)₃', right: 'هيدروكسيد الألومنيوم' },
+          { id: 'm4_3', left: 'Ca₃(PO₄)₂', right: 'فوسفات الكالسيوم' },
+          { id: 'm4_4', left: 'Fe₂O₃', right: 'أكسيد الحديد (III)' },
+          { id: 'm4_5', left: 'NH₄NO₃', right: 'نترات الأمونيوم' }
+        ]
+      },
+      {
+        title: 'المجموعة 5: رموز المعادلات الكيميائية',
+        pairs: [
+          { id: 'm5_1', left: 'Δ (فوق السهم)', right: 'تسخين المتفاعلات' },
+          { id: 'm5_2', left: '(aq)', right: 'محلول مائي' },
+          { id: 'm5_3', left: '⇄', right: 'تفاعل عكسي' },
+          { id: 'm5_4', left: '(g)', right: 'الحالة الغازية' },
+          { id: 'm5_5', left: '(l)', right: 'الحالة السائلة' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. الأسئلة المقالية الكاملة (111 - 131) للمراجعة السريعة
+    // =========================================================================
+    const ESSAY_QUESTIONS = [
+      { num: 111, q: 'اذكر ما تستنتجه من تجربة الأشعة المهبطية عن الإلكترون.', a: '1) تتكون الأشعة المهبطية من جسيمات مادية سالبة الشحنة (إلكترونات).\n2) الإلكترونات موجودة في جميع أنواع المواد (مكون أساسي لكل الذرات).\n3) كتلة الإلكترون ضئيلة جداً (1/1840 من كتلة ذرة الهيدروجين).' },
+      { num: 112, q: 'اشرح تجربة صفيحة الذهب وما استنتج منها.', a: 'وجه رذرفورد حزمة من جسيمات ألفا الموجبة نحو صفيحة رقيقة جداً من الذهب محاطة بشاشة مطلية بكبريتيد الخارصين.\nالاستنتاجات: معظم الذرة فراغ (نفاذ معظم الجسيمات)، وتوجد في مركز الذرة نواة صغيرة جداً كثيفة وموجبة الشحنة تتركز فيها معظم كتلة الذرة (انحراف وارتداد قليل من الجسيمات).' },
+      { num: 113, q: 'علل ارتداد عدد قليل جداً من جسيمات ألفا إلى الخلف في تجربة صفيحة الذهب.', a: 'بسبب اصطدامها المباشر أو اقترابها الشديد من نواة ذرة الذهب الصغيرة والكثيفة وموجبة الشحنة، فتتنافر معها بقوة وترتد للخلف.' },
+      { num: 114, q: 'صف نموذج الذرة الذي اقترح بعد تجربة صفيحة الذهب (نموذج رذرفورد).', a: 'تتكون الذرة من نواة مركزية صغيرة جداً وكثيفة موجبة الشحنة تتركز فيها معظم كتلة الذرة، وتدور حولها الإلكترونات سالبة الشحنة في الفراغ المحيط بها.' },
+      { num: 115, q: 'قارن بين البروتون والنيوترون من حيث الشحنة والكتلة.', a: '• البروتون: شحنته موجبة (+1)، وكتلته النسبية تساوي 1 amu تقريباً.\n• النيوترون: متعادل الشحنة (صفر)، وكتلته النسبية تساوي 1 amu تقريباً (قريبة جداً من كتلة البروتون).' },
+      { num: 116, q: 'علل: لا يمكنك تمرير يدك خلال جسم صلب رغم أن معظم حجم الذرة فراغ.', a: 'بسبب قوى التنافر الكهربائي القوية بين السحب الإلكترونية سالبة الشحنة المحيطة بذرات يدك والسحب الإلكترونية لذرات الجسم الصلب.' },
+      { num: 117, q: 'احسب عدد البروتونات والنيوترونات والإلكترونات في ذرة عددها الكتلي 55 وعدد نيوتروناتها يساوي عددها الذري مضافاً إليه 5، ثم اكتب رمز العنصر.', a: 'نفرض العدد الذري = Z، إذن النيوترونات = Z + 5.\nالعدد الكتلي: Z + (Z + 5) = 55  ←  2Z = 50  ←  Z = 25.\n• عدد البروتونات = 25\n• عدد الإلكترونات = 25\n• عدد النيوترونات = 25 + 5 = 30\n• رمز العنصر: المنغنيز (Mn).' },
+      { num: 118, q: 'عرّف النظائر مع ذكر مثال.', a: 'النظائر: هي ذرات للعنصر نفسه تتساوى في عدد البروتونات (العدد الذري) وتختلف في عدد النيوترونات وبالتالي تختلف في العدد الكتلي.\nمثال: نظائر الكربون (C-12, C-13, C-14) أو نظائر الهيدروجين.' },
+      { num: 119, q: 'احسب الكتلة الذرية لعنصر له نظيران: كتلة الأول 62.93 amu ونسبته 69.2%، وكتلة الثاني 64.928 amu ونسبته 30.8%.', a: 'الكتلة الذرية = (كتلة النظير الأول × نسبته) + (كتلة النظير الثاني × نسبته)\n= (62.93 × 0.692) + (64.928 × 0.308)\n= 43.54756 + 19.99782 = 63.545 amu (عنصر النحاس Cu).' },
+      { num: 120, q: 'لماذا لا يكون متوسط الكتلة الذرية للعنصر عدداً صحيحاً؟', a: 'لأن معظم العناصر توجد في الطبيعة على هيئة خليط من نظائر مختلفة الكتلة وبنسب وجود متفاوتة، فيكون المتوسط الموزون لكتلها رقماً عشرياً.' },
+      { num: 121, q: 'قارن بين جسيمات ألفا وبيتا وأشعة جاما من حيث الشحنة وتأثرها بالمجال الكهربائي.', a: '• جسيمات ألفا (α): موجبة (+2)، تنحرف نحو الصفيحة السالبة.\n• جسيمات بيتا (β): سالبة (-1)، تنحرف نحو الصفيحة الموجبة.\n• أشعة جاما (γ): غير مشحونة (0)، لا تنحرف في المجال الكهربائي.' },
+      { num: 122, q: 'أكمل المعادلة النووية ثم سمِّ الجسيم الناتج: ²²⁶₈₈Ra → ²²²₈₆Rn + ?', a: '²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He\nالجسيم الناتج هو: جسيم ألفا (نواة ذرة الهيليوم).' },
+      { num: 123, q: 'اكتب خطوات عمل جهاز مطياف الكتلة.', a: '1) تبخير العينة وتحويلها إلى غاز.\n2) تأيين الذرات بقذفها بحزمة إلكترونات لتكوين أيونات موجبة.\n3) تسريع الأيونات عبر مجال كهربائي.\n4) انحراف الأيونات بواسطة مجال مغناطيسي حسب نسبة كتلتها إلى شحنتها ثم رصدها.' },
+      { num: 124, q: 'اذكر أدلة حدوث التفاعل الكيميائي.', a: '1) تغير درجة الحرارة (انطلاق حرارة أو امتصاصها) أو انبعاث ضوء.\n2) تغير اللون.\n3) تصاعد غاز (فوران).\n4) تكوّن راسب صلب.' },
+      { num: 125, q: 'اكتب التوزيع الإلكتروني لذرة الحديد (العدد الذري = 26).', a: 'Fe (26): 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶\nأو باختصار الغاز النبيل: [Ar] 4s² 3d⁶' },
+      { num: 126, q: 'اكتب التوزيع الإلكتروني للأيون Fe³⁺.', a: 'تفقد ذرة الحديد 3 إلكترونات (إلكترونين من 4s وإلكتروناً من 3d):\nFe³⁺: 1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵  أو  [Ar] 3d⁵' },
+      { num: 127, q: 'اشرح بالخطوات كتابة صيغة مركب أكسيد الصوديوم.', a: '1) نكتب رمز الأيون الموجب يساراً (Na) والأيون السالب يميناً (O).\n2) نكتب التكافؤ أسفل كل رمز: Na (+1) و O (-2).\n3) نبادل التكافؤات دون إشارات فتصبح الصيغة النهائية: Na₂O.' },
+      { num: 128, q: 'اكتب قواعد تسمية المركبات الأيونية.', a: '1) يُذكر اسم الأيون السالب أولاً (مع إضافة المقطع "يد" إذا كان عنصراً أحادياً مثل كلوريد)، يليه اسم الأيون الموجب.\n2) إذا كان الفلز الانتقالي متعدد التكافؤ يُكتب رقم تكافؤه بالأرقام اللاتينية بين قوسين مثل: كلوريد الحديد (III).\n3) إذا احتوى المركب على أيون عديد الذرات يُكتب اسمه كما هو (مثل نترات، كبريتات).' },
+      { num: 129, q: 'اكتب المعادلة الرمزية الموزونة للتفاعل: ألومنيوم صلب + بروم سائل ← بروميد الألومنيوم الصلب.', a: '2Al(s) + 3Br₂(l) → 2AlBr₃(s)' },
+      { num: 130, q: 'اكتب المعادلة الرمزية الموزونة للتفاعل بين محلول هيدروكسيد الصوديوم ومحلول بروميد الكالسيوم لإنتاج هيدروكسيد الكالسيوم الصلب ومحلول بروميد الصوديوم.', a: '2NaOH(aq) + CaBr₂(aq) → Ca(OH)₂(s) + 2NaBr(aq)' },
+      { num: 131, q: 'ما خطوات وزن المعادلة الكيميائية؟ ولماذا نزنها؟', a: 'الخطوات: كتابة المعادلة الهيكلية الصحيحة ← عد ذرات كل عنصر في المتفاعلات والنواتج ← وضع معاملات أمام الصيغ لمساواة الذرات دون تغيير الصيغ الكيميائية ← التأكد من أبسط نسبة صحيحة.\nلماذا نزنها؟ لتحقيق قانون حفظ الكتلة (المادة لا تفنى ولا تستحدث).' }
+    ];
+
+    // =========================================================================
+    // 5. إدارة حالة اللعبة والمنطق التفاعلي
+    // =========================================================================
+    let state = {
+      totalXp: parseInt(localStorage.getItem('chem_lab_xp') || '0', 10),
+      mode: 'all',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      hearts: 3,
+      infiniteHearts: false,
+      answered: false,
+      wrongQuestions: [],
+      correctCount: 0
+    };
+
+    const TOPIC_NAMES = {
+      atom: 'التركيب الذري',
+      radio: 'النشاط الإشعاعي',
+      config: 'التوزيع الإلكتروني',
+      formulas: 'الصيغ والمعادلات'
+    };
+
+    const TYPE_NAMES = {
+      mcq: 'اختر الإجابة الصحيحة',
+      tf: 'صح أم خطأ',
+      fill: 'أكمل الفراغ / مسألة'
+    };
+
+    function updateXpUI() {
+      document.getElementById('totalXpDisplay').textContent = state.totalXp;
+      let rank = '🧪 مبتدئ المختبر';
+      if (state.totalXp >= 1500) rank = '👑 عبقري الكيمياء';
+      else if (state.totalXp >= 700) rank = '⚛️ خبير الذرة';
+      else if (state.totalXp >= 250) rank = '🔬 باحث كيميائي';
+      document.getElementById('rankBadge').textContent = rank;
+      localStorage.setItem('chem_lab_xp', state.totalXp);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(screenId) {
+      ['homeScreen', 'quizScreen', 'matchingScreen', 'essayScreen', 'resultScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+      document.getElementById('homeBtn').classList.toggle('hidden', screenId === 'homeScreen');
+    }
+
+    function goHome() {
+      clearInterval(matchTimerInterval);
+      showScreen('homeScreen');
+      updateXpUI();
+    }
+
+    // بدء جولة الأسئلة
+    function startQuiz(topicFilter, customList = null) {
+      state.mode = topicFilter;
+      state.infiniteHearts = document.getElementById('infiniteHeartsToggle').checked;
+      state.hearts = 3;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.currentIndex = 0;
+      state.correctCount = 0;
+      state.wrongQuestions = [];
+
+      if (customList) {
+        state.questions = shuffleArray(customList);
+      } else {
+        let pool = topicFilter === 'all'
+          ? QUESTION_BANK
+          : QUESTION_BANK.filter(item => item.topic === topicFilter);
+        pool = shuffleArray(pool);
+        const lenVal = document.getElementById('roundLengthSelect').value;
+        if (lenVal !== 'all') {
+          pool = pool.slice(0, parseInt(lenVal, 10));
+        }
+        state.questions = pool;
+      }
+
+      updateHud();
+      showScreen('quizScreen');
+      renderQuestion();
+    }
+
+    function updateHud() {
+      const heartsEl = document.getElementById('heartsContainer');
+      if (state.infiniteHearts) {
+        heartsEl.innerHTML = '<span class="px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-extrabold">❤️ تدريب مفتوح</span>';
+      } else {
+        let h = '';
+        for (let i = 0; i < 3; i++) {
+          h += `<span class="text-lg sm:text-xl transition-transform ${i < state.hearts ? 'scale-100' : 'opacity-25 grayscale scale-90'}">❤️</span>`;
+        }
+        heartsEl.innerHTML = h;
+      }
+
+      document.getElementById('scoreDisplay').textContent = state.score;
+      document.getElementById('streakCount').textContent = state.streak;
+
+      const total = state.questions.length;
+      const current = Math.min(state.currentIndex + 1, total);
+      document.getElementById('questionCounterText').textContent = `سؤال ${current} / ${total}`;
+      const pct = ((state.currentIndex) / total) * 100;
+      document.getElementById('progressBar').style.width = `${Math.max(4, pct)}%`;
+    }
+
+    function formatChemistryText(text) {
+      // تنسيق المعادلات والرموز الإنجليزية بشكل واضح
+      return text;
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      const qObj = state.questions[state.currentIndex];
+      updateHud();
+
+      document.getElementById('topicTagText').textContent = TOPIC_NAMES[qObj.topic] || 'الكيمياء';
+      document.getElementById('qTypeBadge').textContent = TYPE_NAMES[qObj.type] || 'سؤال';
+      document.getElementById('qNumberBadge').textContent = `سؤال الورقة #${qObj.id}`;
+      document.getElementById('questionText').textContent = formatChemistryText(qObj.q);
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      feedbackBox.classList.add('hidden');
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      // خلط الخيارات مع الحفاظ على تتبع الإجابة الصحيحة (لغير صح/خطأ)
+      let optionItems = qObj.options.map((opt, idx) => ({
+        text: opt,
+        isCorrect: idx === qObj.ans
+      }));
+
+      if (qObj.type !== 'tf') {
+        optionItems = shuffleArray(optionItems);
+      }
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      optionItems.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full p-4 rounded-2xl text-right font-bold text-sm sm:text-base text-slate-100 flex items-center gap-3';
+        btn.dataset.correct = item.isCorrect ? '1' : '0';
+
+        const badge = document.createElement('span');
+        badge.className = 'w-8 h-8 rounded-xl bg-slate-900/90 border border-slate-700 flex items-center justify-center text-xs font-black text-cyan-400 shrink-0';
+        badge.textContent = qObj.type === 'tf' ? (idx === 0 ? '✓' : '✕') : letters[idx];
+
+        const label = document.createElement('span');
+        label.className = 'flex-1 leading-snug';
+        label.textContent = item.text;
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+        btn.onclick = () => handleAnswer(btn, item.isCorrect, qObj);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedBtn, isCorrect, qObj) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const allBtns = document.querySelectorAll('#optionsContainer button');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === '1') {
+          b.classList.add('option-correct');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackExp = document.getElementById('feedbackExplanation');
+
+      if (isCorrect) {
+        sfxCorrect();
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        state.correctCount++;
+        const bonus = Math.min(state.streak * 5, 25);
+        const earned = 10 + bonus;
+        state.score += earned;
+        state.totalXp += earned;
+        updateXpUI();
+
+        feedbackBox.className = 'mt-5 p-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/50 animate-pop';
+        feedbackTitle.className = 'font-black text-base mb-1 text-emerald-400';
+        feedbackTitle.textContent = `🎉 إجابة صحيحة! (+${earned} نقطة)`;
+      } else {
+        sfxWrong();
+        selectedBtn.classList.add('option-wrong');
+        state.streak = 0;
+        state.wrongQuestions.push(qObj);
+        if (!state.infiniteHearts) {
+          state.hearts = Math.max(0, state.hearts - 1);
+        }
+
+        feedbackBox.className = 'mt-5 p-4 rounded-2xl border border-rose-500/40 bg-rose-950/50 animate-pop';
+        feedbackTitle.className = 'font-black text-base mb-1 text-rose-400';
+        feedbackTitle.textContent = '❌ إجابة غير صحيحة!';
+      }
+
+      feedbackExp.textContent = qObj.exp;
+      feedbackBox.classList.remove('hidden');
+      updateHud();
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      if (!state.infiniteHearts && state.hearts === 0) {
+        nextBtn.textContent = 'عرض النتيجة 🏁';
+      } else if (state.currentIndex + 1 >= state.questions.length) {
+        nextBtn.textContent = 'إنهاء الجولة 🏆';
+      } else {
+        nextBtn.textContent = 'التالي ⬅️';
+      }
+    }
+
+    function nextQuestion() {
+      if ((!state.infiniteHearts && state.hearts === 0) || state.currentIndex + 1 >= state.questions.length) {
+        finishQuiz();
+        return;
+      }
+      state.currentIndex++;
+      renderQuestion();
+    }
+
+    function finishQuiz() {
+      sfxWin();
+      document.getElementById('progressBar').style.width = '100%';
+      showScreen('resultScreen');
+
+      const attempted = state.currentIndex + 1;
+      const accuracy = Math.round((state.correctCount / Math.max(1, attempted)) * 100);
+
+      document.getElementById('finalScore').textContent = state.score;
+      document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('finalStreak').textContent = `${state.maxStreak} 🔥`;
+
+      const emojiEl = document.getElementById('resultEmoji');
+      const titleEl = document.getElementById('resultTitle');
+      const subEl = document.getElementById('resultSubtitle');
+
+      if (!state.infiniteHearts && state.hearts === 0) {
+        emojiEl.textContent = '💥';
+        titleEl.textContent = 'نفدت محاولاتك في المختبر!';
+        subEl.textContent = 'لا بأس، راجع أخطاءك وحاول مجدداً لتتقن الدرس.';
+      } else if (accuracy >= 85) {
+        emojiEl.textContent = '🏆';
+        titleEl.textContent = 'عبقري الكيمياء! أداء أسطوري';
+        subEl.textContent = 'أتقنت مفاهيم الذرة والتفاعلات الكيميائية بامتياز.';
+      } else if (accuracy >= 60) {
+        emojiEl.textContent = '⚗️';
+        titleEl.textContent = 'أداء رائع يا باحث الكيمياء!';
+        subEl.textContent = 'خطوة ممتازة، جرب التدرب على الأسئلة التي أخطأت فيها للوصول لـ 100%.';
+      } else {
+        emojiEl.textContent = '🧪';
+        titleEl.textContent = 'بداية جيدة في المختبر!';
+        subEl.textContent = 'الممارسة تصنع الإتقان، أعد المحاولة الآن.';
+      }
+
+      const retryBtn = document.getElementById('retryWrongBtn');
+      if (state.wrongQuestions.length > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrongCountSpan').textContent = state.wrongQuestions.length;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+    }
+
+    function retryWrongQuestions() {
+      if (state.wrongQuestions.length > 0) {
+        startQuiz(state.mode, state.wrongQuestions);
+      }
+    }
+
+    function replaySameMode() {
+      startQuiz(state.mode);
+    }
+
+    // =========================================================================
+    // 6. منطق تحدي المزاوجة السريع (السؤال الرابع: 5 مجموعات)
+    // =========================================================================
+    let matchState = {
+      setIdx: 0,
+      selectedLeft: null,
+      selectedRight: null,
+      matchedCount: 0,
+      seconds: 0
+    };
+    let matchTimerInterval = null;
+
+    function startMatchingGame() {
+      matchState = {
+        setIdx: 0,
+        selectedLeft: null,
+        selectedRight: null,
+        matchedCount: 0,
+        seconds: 0
+      };
+      showScreen('matchingScreen');
+      clearInterval(matchTimerInterval);
+      matchTimerInterval = setInterval(() => {
+        matchState.seconds++;
+        const mins = String(Math.floor(matchState.seconds / 60)).padStart(2, '0');
+        const secs = String(matchState.seconds % 60).padStart(2, '0');
+        document.getElementById('matchTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+      renderMatchSet();
+    }
+
+    function renderMatchSet() {
+      const currentSet = MATCHING_SETS[matchState.setIdx];
+      matchState.selectedLeft = null;
+      matchState.selectedRight = null;
+      matchState.matchedCount = 0;
+
+      document.getElementById('matchSetTitle').textContent = `تحدي المزاوجة: ${currentSet.title}`;
+      document.getElementById('matchSetIndex').textContent = `${matchState.setIdx + 1} / ${MATCHING_SETS.length}`;
+
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      const leftItems = shuffleArray(currentSet.pairs);
+      const rightItems = shuffleArray(currentSet.pairs);
+
+      leftItems.forEach(pair => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full p-3.5 rounded-2xl text-right font-extrabold text-sm sm:text-base text-cyan-200';
+        btn.textContent = pair.left;
+        btn.dataset.pairId = pair.id;
+        btn.onclick = () => selectMatchCard('left', btn);
+        leftCol.appendChild(btn);
+      });
+
+      rightItems.forEach(pair => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full p-3.5 rounded-2xl text-right font-bold text-xs sm:text-sm text-slate-200';
+        btn.textContent = pair.right;
+        btn.dataset.pairId = pair.id;
+        btn.onclick = () => selectMatchCard('right', btn);
+        rightCol.appendChild(btn);
+      });
+    }
+
+    function selectMatchCard(side, btn) {
+      if (btn.disabled) return;
+
+      if (side === 'left') {
+        document.querySelectorAll('#matchLeftCol button').forEach(b => b.classList.remove('ring-2', 'ring-cyan-400', 'bg-cyan-500/20'));
+        btn.classList.add('ring-2', 'ring-cyan-400', 'bg-cyan-500/20');
+        matchState.selectedLeft = btn;
+      } else {
+        document.querySelectorAll('#matchRightCol button').forEach(b => b.classList.remove('ring-2', 'ring-purple-400', 'bg-purple-500/20'));
+        btn.classList.add('ring-2', 'ring-purple-400', 'bg-purple-500/20');
+        matchState.selectedRight = btn;
+      }
+
+      if (matchState.selectedLeft && matchState.selectedRight) {
+        const lBtn = matchState.selectedLeft;
+        const rBtn = matchState.selectedRight;
+        matchState.selectedLeft = null;
+        matchState.selectedRight = null;
+
+        if (lBtn.dataset.pairId === rBtn.dataset.pairId) {
+          sfxCorrect();
+          lBtn.disabled = true;
+          rBtn.disabled = true;
+          lBtn.classList.remove('ring-2', 'ring-cyan-400', 'bg-cyan-500/20');
+          rBtn.classList.remove('ring-2', 'ring-purple-400', 'bg-purple-500/20');
+          lBtn.classList.add('option-correct', 'opacity-75');
+          rBtn.classList.add('option-correct', 'opacity-75');
+
+          matchState.matchedCount++;
+          state.totalXp += 15;
+          updateXpUI();
+
+          if (matchState.matchedCount === MATCHING_SETS[matchState.setIdx].pairs.length) {
+            setTimeout(() => {
+              if (matchState.setIdx + 1 < MATCHING_SETS.length) {
+                matchState.setIdx++;
+                renderMatchSet();
+              } else {
+                clearInterval(matchTimerInterval);
+                sfxWin();
+                showScreen('resultScreen');
+                document.getElementById('resultEmoji').textContent = '🔗';
+                document.getElementById('resultTitle').textContent = 'أتممت جميع مجموعات المزاوجة الخمس!';
+                document.getElementById('resultSubtitle').textContent = `الزمن المستغرق: ${document.getElementById('matchTimer').textContent}`;
+                document.getElementById('finalScore').textContent = '+375 XP';
+                document.getElementById('finalAccuracy').textContent = '100%';
+                document.getElementById('finalStreak').textContent = '25 زوجاً';
+                document.getElementById('retryWrongBtn').classList.add('hidden');
+              }
+            }, 500);
+          }
+        } else {
+          sfxWrong();
+          lBtn.classList.add('option-wrong');
+          rBtn.classList.add('option-wrong');
+          setTimeout(() => {
+            lBtn.classList.remove('option-wrong', 'ring-2', 'ring-cyan-400', 'bg-cyan-500/20');
+            rBtn.classList.remove('option-wrong', 'ring-2', 'ring-purple-400', 'bg-purple-500/20');
+          }, 450);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. بطاقات مراجعة الأسئلة المقالية (111 - 131)
+    // =========================================================================
+    function openEssayDeck() {
+      showScreen('essayScreen');
+      const container = document.getElementById('essayListContainer');
+      container.innerHTML = '';
+
+      ESSAY_QUESTIONS.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'glass-panel rounded-2xl p-4 sm:p-5 border border-slate-700/70';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-3';
+        header.innerHTML = `
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-black mb-1.5">سؤال #${item.num}</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-white leading-relaxed">${item.q}</h3>
+          </div>
+        `;
+
+        const ansBox = document.createElement('div');
+        ansBox.className = 'hidden mt-3 p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-100 text-xs sm:text-sm leading-relaxed whitespace-pre-line';
+        ansBox.textContent = item.a;
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'mt-3 px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold transition';
+        toggleBtn.textContent = '👁️ إظهار الإجابة النموذجية';
+        toggleBtn.onclick = () => {
+          const isHidden = ansBox.classList.contains('hidden');
+          ansBox.classList.toggle('hidden');
+          toggleBtn.textContent = isHidden ? '🙈 إخفاء الإجابة' : '👁️ إظهار الإجابة النموذجية';
+          if (isHidden) playTone(587.33, 'sine', 0.1, 0.08);
+        };
+
+        card.appendChild(header);
+        card.appendChild(toggleBtn);
+        card.appendChild(ansBox);
+        container.appendChild(card);
+      });
+    }
+
+    // تهيئة الواجهة عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      updateXpUI();
+    });
+  </script>
+</body>
+</html>
